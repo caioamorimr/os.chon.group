@@ -1,0 +1,3 @@
+# Daily refresh of the download statistics (Python 3, standard library only).
+# If SourceForge does not answer, the previous stats.json stays in place.
+17 4 * * * /usr/bin/python3 /opt/os-chon-group/scripts/fetch-stats.py --out /var/www/os.chon.group/stats.json

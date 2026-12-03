@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { t } from '../i18n';
+---
+<Layout lang="en" title={t('en', 'nf.title')} noindex>
+  <div class="head">
+    <span class="eyebrow">404</span>
+    <h1>{t('en', 'nf.title')}</h1>
+    <p class="muted">{t('en', 'nf.text')}</p>
+    <p><a class="btn" href="/">{t('en', 'nav.home')}</a></p>
+  </div>
+  <div class="head">
+    <h2>{t('pt-br', 'nf.title')}</h2>
+    <p class="muted">{t('pt-br', 'nf.text')}</p>
+    <p><a class="btn ghost" href="/pt-br/">{t('pt-br', 'nav.home')}</a></p>
+  </div>
+</Layout>

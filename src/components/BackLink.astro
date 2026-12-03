@@ -1,0 +1,5 @@
+---
+import Icon from './Icon.astro';
+const { href, label } = Astro.props;
+---
+<a class="back" href={href}><Icon name="back" size={18} color="currentColor" width={2} /><span>{label}</span></a>

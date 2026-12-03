@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "release": "RC4",
+  "base_url": "https://sourceforge.net/projects/chonos/files/rc4",
+
+  "installers": {
+    "sd-card": { "name": "Write the image to an SD card" },
+    "sd-permanent": { "name": "SD card that stays in the device" },
+    "multitool": { "name": "Multitool (third party)" },
+    "chonos-installer": { "name": "chonOS installer image", "official": true }
+  },
+
+  "images": {
+    "rpi-armv6l": { "file": "chonOS_RC4_RPi_armv6l.img.xz", "arch": "armv6l", "size_gb": 1.4, "date": "2026-08-30", "size_bytes": 1404496896, "md5": "db4925c19d8c6f51388aafbc42fd93b2", "sha256": null },
+    "rpi-armhf":  { "file": "chonOS_RC4_RPi_armhf.img.xz",  "arch": "armhf",  "size_gb": 1.5, "date": "2026-08-30", "size_bytes": 1475021940, "md5": "82bc39e90733d9b535f337428bf62398", "sha256": null },
+    "rpi-arm64":  { "file": "chonOS_RC4_RPi_arm64.img.xz",  "arch": "arm64",  "size_gb": 1.4, "date": "2026-08-30", "size_bytes": 1390601896, "md5": "96b5b5e25af7659f24d32aa30d1c8b7b", "sha256": null },
+    "rk322x":     { "file": "chonOS_RC4_rk322x-box_armhf.img.xz", "arch": "armhf", "size_gb": 1.5, "unpacked_gb": 4.3, "date": "2026-08-31", "size_bytes": 1455803208, "md5": "21e767bef367255a220b17292db7b756", "sha256": null },
+    "h6":         { "file": "chonOS_RC4_AllwinnerH6_arm64.img.xz", "arch": "arm64", "size_gb": 2.6, "unpacked_gb": "6–7", "date": "2026-12-01", "size_bytes": 2600673596, "md5": "1902d8c17d4d06d5da9aa12806027b02", "sha256": null }
+  },
+
+  "categories": [
+    { "id": "raspberry-pi", "name": "Raspberry Pi", "families": ["rpi"] },
+    { "id": "tv-box", "name": "TV box", "families": ["rk322x", "h6"] }
+  ],
+
+  "families": [
+    {
+      "id": "rpi",
+      "name": "Raspberry Pi",
+      "status": "stable",
+      "variants": [
+        { "id": "zero-w",  "name": "Zero W",   "image": "rpi-armv6l", "install": "sd-card" },
+        { "id": "1b",      "name": "1 B",      "image": "rpi-armv6l", "install": "sd-card" },
+        { "id": "1b-plus", "name": "1 B+",     "image": "rpi-armv6l", "install": "sd-card" },
+        { "id": "zero-2w", "name": "Zero 2 W", "image": "rpi-armhf",  "install": "sd-card" },
+        { "id": "2b",      "name": "2 B",      "image": "rpi-armhf",  "install": "sd-card" },
+        { "id": "3b",      "name": "3 B",      "image": "rpi-armhf",  "install": "sd-card" },
+        { "id": "3b-plus", "name": "3 B+",     "image": "rpi-armhf",  "install": "sd-card" },
+        { "id": "4",       "name": "4",        "image": "rpi-arm64",  "install": "sd-card" },
+        { "id": "5",       "name": "5",        "image": "rpi-arm64",  "install": "sd-card" }
+      ]
+    },
+    {
+      "id": "rk322x",
+      "name": "Rockchip RK322x",
+      "status": "stable",
+      "variants": [
+        { "id": "mxq-4k",        "name": "MXQ 4K",        "storage": "nand", "image": "rk322x", "install": "sd-permanent" },
+        { "id": "mxq-pro-4k",    "name": "MXQ-PRO 4K",    "storage": "emmc", "image": "rk322x", "install": "multitool" },
+        { "id": "mxq-pro-4k-5g", "name": "MXQ-PRO 4K 5G", "storage": "emmc", "image": "rk322x", "install": "multitool" },
+        { "id": "tx2",           "name": "TX2",           "storage": "emmc", "image": "rk322x", "install": "multitool" }
+      ]
+    },
+    {
+      "id": "h6",
+      "name": "Allwinner H6",
+      "status": "stable",
+      "variants": [
+        { "id": "tx8", "name": "TX8", "storage": "emmc", "image": "h6", "install": "chonos-installer" },
+        { "id": "h10", "name": "H10", "storage": "emmc", "image": "h6", "install": "chonos-installer" }
+      ]
+    }
+  ]
+}

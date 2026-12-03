@@ -1,0 +1,53 @@
+---
+import Icon from './Icon.astro';
+import BackLink from './BackLink.astro';
+import HelpCard from './HelpCard.astro';
+import { t } from '../i18n';
+import type { Family, Variant } from '../lib/types';
+import { getCategory, familiesOf, isSingleFamily, variantPath, prefix, displayName, devicePhoto, imageOf } from '../lib/site';
+const { lang, catId } = Astro.props;
+const cat = getCategory(catId);
+const single = isSingleFamily(cat);
+const home = prefix(lang) + '/';
+const shortName = (v: Variant) => (single ? v.name : displayName(cat, v));
+---
+<div class="head">
+  <BackLink href={home} label={t(lang, 'back.home')} />
+  <div>
+    <h1>{t(lang, `cat.${cat.id}.pick`)}</h1>
+    <p class="lead">{t(lang, `cat.${cat.id}.sub`)}</p>
+  </div>
+</div>
+{familiesOf(cat).map((fam: Family) => (
+  <section class="group">
+    {!single && (
+      <div class="sec">
+        <h2>{fam.name}</h2>
+        {fam.status !== 'stable' && <span class="pill mu">{t(lang, 'status.preview')}</span>}
+        <span class="muted small">{t(lang, 'family.note')}</span>
+      </div>
+    )}
+    <div class="grid models">
+      {fam.variants.map((v: Variant) => (
+        <a class="card model" href={variantPath(lang, cat, fam, v)}>
+          <span class="stage">
+            {devicePhoto(v.id)
+              ? <img src={devicePhoto(v.id)} alt="" loading="eager" width="400" height="400" />
+              : <span class="stage-fallback"><Icon name={single ? 'board' : 'box'} size={58} color="var(--mu)" width={1.3} /></span>}
+            <span class="stage-meta">{(imageOf(v)?.arch ?? fam.id).toUpperCase()}</span>
+            <span class={`media-badge ${fam.status === 'stable' ? 'neutral' : ''}`}>{t(lang, fam.status === 'stable' ? 'status.stable' : 'status.preview')}</span>
+          </span>
+          <span class="model-body">
+            <span class="kicker">{single ? cat.name : fam.name}</span>
+            <span class="model-row">
+              <span class="model-name">{shortName(v)}</span>
+              <span class="go"><Icon name="arrow" size={18} width={2} /></span>
+            </span>
+            {v.storage && <span class="tag">{t(lang, `tag.${v.storage}`)}</span>}
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+))}
+<HelpCard lang={lang} kind="model" />

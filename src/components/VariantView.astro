@@ -1,0 +1,85 @@
+---
+import Icon from './Icon.astro';
+import BackLink from './BackLink.astro';
+import HelpCard from './HelpCard.astro';
+import { t } from '../i18n';
+import { catalog, getCategory, getFamily, imageOf, downloadUrl, categoryPath, displayName, storageLabel, isSingleFamily, devicePhoto, deviceCredit } from '../lib/site';
+import { getGuide } from '../lib/guides';
+const { lang, catId, famId, varId } = Astro.props;
+const cat = getCategory(catId);
+const fam = getFamily(famId);
+const v = fam.variants.find((x) => x.id === varId);
+if (!v) throw new Error(`manifest.json: variant "${varId}" not found in family "${famId}"`);
+const img = imageOf(v);
+const install = getGuide(v.install, lang);
+const first = getGuide('first-access', lang);
+const fm = install.mod.frontmatter ?? {};
+const Guide = install.mod.Content;
+const First = first.mod.Content;
+const needs: string[] = fm.requirements ?? [];
+const published = img.date ? new Intl.DateTimeFormat(lang === 'en' ? 'en' : 'pt-BR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(img.date)) : '';
+const sizeExact = img.size_bytes ? new Intl.NumberFormat(lang === 'en' ? 'en' : 'pt-BR').format(img.size_bytes) : '';
+const checksum = img.sha256 ? { label: 'SHA-256', value: img.sha256 } : img.md5 ? { label: 'MD5', value: img.md5 } : null;
+const photo = devicePhoto(v.id);
+const credit = deviceCredit(v.id);
+const creditsHref = lang === 'en' ? '/credits/' : '/pt-br/credits/';
+const catHref = categoryPath(lang, cat);
+// allow line breaks inside the long file name
+const fileHtml = img.file.replace(/([_.-])/g, '$1<wbr>');
+---
+<div class="vlayout">
+  <div class="head vhead">
+    <BackLink href={catHref} label={`${t(lang, 'back.to')} ${cat.name}`} />
+    <div>
+      <span class="eyebrow">{cat.name}{!isSingleFamily(cat) ? ' · ' + fam.name : ''}</span>
+      <h1 style="margin-top:14px">{t(lang, 'v.title')} {displayName(cat, v)}</h1>
+    </div>
+    <div class="pills">
+      {v.storage && <span class="pill mu">{storageLabel(v.storage)}</span>}
+      <span class="pill mu">{img.arch}</span>
+    </div>
+  </div>
+
+  <aside class="vside">
+    <div class={`photo ${photo ? '' : 'empty'}`}>
+      {photo ? <><img src={photo} alt={displayName(cat, v)} width="480" height="480" /><span class="photo-note">{img.arch}</span></> : <span>{displayName(cat, v)}</span>}
+    </div>
+    {photo && credit && (
+      <p class="photo-credit">
+        {t(lang, 'credits.photo')}: <a href={credit.source} rel="noopener nofollow">{credit.author}</a> · <a href={credit.licenseUrl} rel="noopener nofollow">{credit.license}</a> · <a href={creditsHref}>{t(lang, 'credits.all')}</a>
+      </p>
+    )}
+    {photo && !credit && (
+      <p class="photo-credit">{t(lang, 'credits.product')} · <a href={creditsHref}>{t(lang, 'credits.all')}</a></p>
+    )}
+    <div class="card dlcard" style="gap:12px;padding:22px">
+      <span class="kicker">{t(lang, 'v.image')} · {catalog.release}</span>
+      <span class="file" set:html={fileHtml} />
+      <span class="muted" style="font-size:14px">
+        {img.size_gb} GB {t(lang, 'v.size')}{img.unpacked_gb ? ` · ${img.unpacked_gb} GB ${t(lang, 'v.unpacked')}` : ''}{sizeExact ? ` · ${sizeExact} bytes` : ''}
+      </span>
+      {published && <span class="muted small">{t(lang, 'v.published')} {published}</span>}
+      <a class="btn" href={downloadUrl(img)} rel="noopener"><Icon name="download" size={18} color="currentColor" width={2.2} />{t(lang, 'v.download')}</a>
+      {checksum && <span class="muted small mono hash">{checksum.label}: {checksum.value}</span>}
+    </div>
+    {needs.length > 0 && (
+      <div class="card need" style="padding:22px">
+        <span class="muted small">{t(lang, 'v.need')}</span>
+        <ul>{needs.map((n) => <li>{n}</li>)}</ul>
+      </div>
+    )}
+  </aside>
+  <div class="vmain">
+    <section>
+      <div class="section-title">{t(lang, 'v.guide')}</div>
+      {install.fallback && !fm.pending && <p class="notice" style="margin-bottom:12px">{t(lang, 'v.fallback')}</p>}
+      {fm.pending ? <p class="notice">{t(lang, 'v.pending')}</p> : <div class="prose"><Guide /></div>}
+    </section>
+    <section>
+      <div class="section-title">{t(lang, 'v.first')}</div>
+      {first.fallback && <p class="notice" style="margin-bottom:12px">{t(lang, 'v.fallback')}</p>}
+      <div class="prose"><First /></div>
+    </section>
+    <HelpCard lang={lang} kind="problem" />
+  </div>
+</div>

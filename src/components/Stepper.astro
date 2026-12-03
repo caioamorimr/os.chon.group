@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+import { t } from '../i18n';
+import type { Lang } from '../i18n';
+interface Props { lang: Lang; active: 1 | 2 | 3; links?: string[]; values?: string[]; variant?: 'side' | 'inline' }
+const { lang, active, links = [], values = [], variant = 'side' } = Astro.props;
+---
+<ol class={`steps ${variant}`} aria-label={t(lang, 'steps.progress')}>
+  {[1, 2, 3].map((n, i) => {
+    const state = n === active ? 'on' : n < active ? 'done' : 'todo';
+    const Tag = state === 'done' && links[i] ? 'a' : 'div';
+    return (
+      <li>
+        <Tag class={`step ${state}`} href={Tag === 'a' ? links[i] : undefined} aria-current={state === 'on' ? 'step' : undefined}>
+          <span class="dot">{state === 'done' ? <Icon name="check" size={14} color="currentColor" width={2.6} /> : n}</span>
+          <span class="txt">
+            <small>{t(lang, `step.${n}`)}</small>
+            <strong>{values[i] ?? t(lang, `step.${n}.hint`)}</strong>
+          </span>
+          {state === 'todo' && <span class="lock"><Icon name="lock" size={15} color="currentColor" width={1.8} /></span>}
+        </Tag>
+      </li>
+    );
+  })}
+</ol>

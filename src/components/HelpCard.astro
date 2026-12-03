@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro';
+import { t } from '../i18n';
+const { lang, kind = 'problem' } = Astro.props;
+---
+<div class="help">
+  <div>
+    <div class="help-title">{t(lang, `help.${kind}.t`)}</div>
+    <p class="muted">{t(lang, `help.${kind}.d`)}</p>
+  </div>
+  <a class="btn ghost" href="https://github.com/chon-group/dpkg-chonos/issues" rel="noopener">{t(lang, 'help.cta')}<Icon name="arrow" size={16} color="currentColor" width={2} /></a>
+</div>

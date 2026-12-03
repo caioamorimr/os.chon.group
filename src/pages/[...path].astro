@@ -1,0 +1,58 @@
+---
+import Layout from '../layouts/Layout.astro';
+import HomeView from '../components/HomeView.astro';
+import CategoryView from '../components/CategoryView.astro';
+import VariantView from '../components/VariantView.astro';
+import { LANGS, t } from '../i18n';
+import type { Lang } from '../i18n';
+import { catalog, getCategory, getFamily, displayName, categoryPath } from '../lib/site';
+
+export interface Props {
+  lang: Lang;
+  view: 'home' | 'category' | 'variant';
+  catId?: string;
+  famId?: string;
+  varId?: string;
+}
+
+export function getStaticPaths() {
+  const paths: { params: { path: string | undefined }; props: Props }[] = [];
+  for (const lang of LANGS) {
+    const pre = lang === 'en' ? '' : 'pt-br/';
+    paths.push({ params: { path: lang === 'en' ? undefined : 'pt-br' }, props: { lang, view: 'home' } });
+    for (const cat of catalog.categories) {
+      paths.push({ params: { path: `${pre}${cat.id}` }, props: { lang, view: 'category', catId: cat.id } });
+      for (const famId of cat.families) {
+        const fam = getFamily(famId);
+        const mid = cat.families.length === 1 ? '' : `${famId}/`;
+        for (const v of fam.variants) {
+          paths.push({
+            params: { path: `${pre}${cat.id}/${mid}${v.id}` },
+            props: { lang, view: 'variant', catId: cat.id, famId, varId: v.id },
+          });
+        }
+      }
+    }
+  }
+  return paths;
+}
+
+const { lang, view, catId = '', famId = '', varId = '' } = Astro.props;
+let title: string | undefined;
+let steps: { active: 1 | 2 | 3; links?: string[]; values?: string[] } | undefined;
+const homeHref = lang === 'en' ? '/' : '/pt-br/';
+if (view === 'home') steps = { active: 1 };
+if (view === 'category') steps = { active: 2, links: [homeHref], values: [getCategory(catId).name] };
+if (view === 'category') title = t(lang, `cat.${catId}.pick`);
+if (view === 'variant') {
+  const v = getFamily(famId).variants.find((x) => x.id === varId)!;
+  title = `${t(lang, 'v.title')} ${displayName(getCategory(catId), v)}`;
+  const cat = getCategory(catId);
+  steps = { active: 3, links: [homeHref, categoryPath(lang, cat)], values: [cat.name, displayName(cat, v)] };
+}
+---
+<Layout lang={lang} title={title} steps={steps}>
+  {view === 'home' && <HomeView lang={lang} />}
+  {view === 'category' && <CategoryView lang={lang} catId={catId} />}
+  {view === 'variant' && <VariantView lang={lang} catId={catId} famId={famId} varId={varId} />}
+</Layout>

@@ -1,0 +1,62 @@
+---
+import { t } from '../i18n';
+import { catalog, familiesOf, displayName, devicePhoto, deviceCredit } from '../lib/site';
+import type { Category, PhotoCredit } from '../lib/types';
+type Row = { cat: Category; id: string; photo: string; credit: PhotoCredit | null; name: string };
+const { lang } = Astro.props;
+const rows: Row[] = [];
+for (const cat of catalog.categories) {
+  for (const fam of familiesOf(cat)) {
+    for (const v of fam.variants) {
+      const photo = devicePhoto(v.id);
+      if (!photo) continue;
+      rows.push({ cat, id: v.id, photo, credit: deviceCredit(v.id), name: displayName(cat, v) });
+    }
+  }
+}
+const boards = rows.filter((r) => r.cat.id === 'raspberry-pi');
+const boxes = rows.filter((r) => r.cat.id === 'tv-box');
+const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
+const body = (r: Row) => {
+  const head = `<strong>${esc(r.name)}</strong>`;
+  if (!r.credit) return head;
+  const c = r.credit;
+  const link = (href: string, label: string) => `<a href="${esc(href)}" rel="noopener nofollow">${esc(label)}</a>`;
+  return `${head}<span>${t(lang, 'credits.by')} ${link(c.source, c.author)} · ${link(c.licenseUrl, c.license)} · ${link(c.source, c.sourceName)}</span>`;
+};
+---
+<div class="head">
+  <h1>{t(lang, 'credits.title')}</h1>
+  <p class="lead">{t(lang, 'credits.sub')}</p>
+  <p class="muted small">{t(lang, 'credits.scope')} <a href="/licenses/fonts-OFL.txt">{t(lang, 'credits.scopeLink')}</a>.</p>
+</div>
+
+<div class="credits">
+  {boards.length > 0 && (
+    <section>
+      <div class="section-title">{t(lang, 'credits.boards')}</div>
+      <div class="credit-grid">
+        {boards.map((r) => (
+          <div class="credit">
+            <span class="credit-thumb"><img src={r.photo} alt="" width="104" height="68" /></span>
+            <span class="credit-body" set:html={body(r)} />
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+  {boxes.length > 0 && (
+    <section>
+      <div class="section-title">{t(lang, 'credits.boxes')}</div>
+      <p class="muted small" style="margin:-6px 0 12px">{t(lang, 'credits.boxesnote')}</p>
+      <div class="credit-grid">
+        {boxes.map((r) => (
+          <div class="credit">
+            <span class="credit-thumb"><img src={r.photo} alt="" width="104" height="68" /></span>
+            <span class="credit-body"><strong>{r.name}</strong></span>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+</div>

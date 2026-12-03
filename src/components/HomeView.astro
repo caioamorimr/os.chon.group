@@ -1,0 +1,120 @@
+---
+import Icon from './Icon.astro';
+import { t } from '../i18n';
+import type { Category, Family, Variant } from '../lib/types';
+import { catalog, categoryPath, countImages, familiesOf, isSingleFamily, variantPath, displayName, devicePhoto } from '../lib/site';
+const { lang } = Astro.props;
+const icons: Record<string, string> = { 'raspberry-pi': 'board', 'tv-box': 'box' };
+const index: { n: string; c: string; h: string; i: string; p: string | null }[] = [];
+let models = 0;
+for (const cat of catalog.categories) {
+  for (const fam of familiesOf(cat)) {
+    for (const v of fam.variants) {
+      models++;
+      index.push({ n: displayName(cat, v), c: isSingleFamily(cat) ? cat.name : `${cat.name} · ${fam.name}`, h: variantPath(lang, cat, fam, v), i: icons[cat.id] ?? 'board', p: devicePhoto(v.id) });
+    }
+  }
+}
+const imageCount = Object.keys(catalog.images).length;
+const modelsIn = (cat: Category) => familiesOf(cat).reduce((n: number, f: Family) => n + f.variants.length, 0);
+const coverOf = (cat: Category) => {
+  const photos = familiesOf(cat).flatMap((f: Family) => f.variants.map((v: Variant) => devicePhoto(v.id))).filter(Boolean);
+  if (cat.id === 'tv-box') {
+    const preferred = ['mxq-pro-4k', 'tx8', 'h10'].map((id) => devicePhoto(id)).find(Boolean);
+    if (preferred) return preferred;
+  }
+  if (cat.id === 'raspberry-pi') {
+    const preferred = ['4', '3b', '2b'].map((id) => devicePhoto(id)).find(Boolean);
+    if (preferred) return preferred;
+  }
+  return photos[0] ?? null;
+};
+const stagePhotos = ['4', '3b', 'zero-w'].map((id) => devicePhoto(id)).filter(Boolean) as string[];
+---
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">{t(lang, 'home.eyebrow')}</span>
+    <h1 class="hero-title">{t(lang, 'home.title')}</h1>
+    <p class="lead">{t(lang, 'home.sub')}</p>
+    <label class="search">
+      <Icon name="search" size={20} color="currentColor" width={1.8} />
+      <input id="q" type="search" autocomplete="off" placeholder={t(lang, 'home.search')} aria-label={t(lang, 'home.search')} />
+    </label>
+    <div class="trust">
+      <span><Icon name="check" size={15} color="currentColor" width={2.4} />{t(lang, 'home.trust')}</span>
+      <span><b>{catalog.release}</b> · {imageCount} {t(lang, 'count.images')}</span>
+    </div>
+  </div>
+  <div class="hero-stage" role="img" aria-label={t(lang, 'home.stage')}>
+    <span class="stage-glow"></span>
+    <span class="stage-ring"></span>
+    {stagePhotos.map((src, i) => (
+      <figure class={`stage-device d${i + 1}`}><img src={src} alt="" loading="eager" width="480" height="480" /></figure>
+    ))}
+    <span class="stage-chip a">ARM64</span>
+    <span class="stage-chip b">ARMv6</span>
+  </div>
+</section>
+<div id="cats" class="grid grid-2">
+  {catalog.categories.map((cat: Category) => (
+    <a class="card big" href={categoryPath(lang, cat)}>
+      <div class="media">
+        {coverOf(cat)
+          ? <img src={coverOf(cat)} alt="" loading="eager" width="480" height="480" />
+          : <span class="media-glyph"><Icon name={icons[cat.id] ?? 'board'} size={100} color="var(--ac)" width={1.2} /></span>}
+        <span class="media-badge">{modelsIn(cat)} {t(lang, 'count.models')}</span>
+      </div>
+      <div class="body">
+        <span class="kicker">{t(lang, 'home.type')}</span>
+        <div class="row"><span class="card-title">{cat.name}</span></div>
+        <p class="muted">{t(lang, `cat.${cat.id}.desc`)}</p>
+        <div class="row muted small push">
+          <span>{cat.families.length > 1 ? `${cat.families.length} ${t(lang, 'count.families')}` : `${countImages(cat)} ${countImages(cat) === 1 ? t(lang, 'count.image') : t(lang, 'count.images')}`}</span>
+          <Icon name="arrow" size={20} width={2} />
+        </div>
+      </div>
+    </a>
+  ))}
+</div>
+<div id="results" class="grid" hidden data-index={JSON.stringify(index)} data-none={t(lang, 'home.none')}></div>
+<section class="about" id="about">
+  <div class="about-main">
+    <h2>{t(lang, 'about.title')}</h2>
+    <p>{t(lang, 'about.text')}</p>
+    <div class="about-links">
+      <a class="textlink" href="https://github.com/chon-group/dpkg-chonos" rel="noopener">{t(lang, 'about.source')}<Icon name="arrow" size={15} color="currentColor" width={2} /></a>
+      <a class="textlink" href="https://doi.org/10.1007/978-3-032-30494-0_37" rel="noopener">{t(lang, 'about.paper')}<Icon name="arrow" size={15} color="currentColor" width={2} /></a>
+    </div>
+  </div>
+  <div class="facts">
+    <span><strong>{imageCount}</strong>{t(lang, 'home.facts.images')}</span>
+    <span><strong>{models}</strong>{t(lang, 'home.facts.models')}</span>
+  </div>
+</section>
+<script>
+  const q = document.getElementById('q') as HTMLInputElement;
+  const cats = document.getElementById('cats') as HTMLElement;
+  const results = document.getElementById('results') as HTMLElement;
+  type Item = { n: string; c: string; h: string; i: string; p: string | null };
+  const index: Item[] = JSON.parse(results.dataset.index || '[]');
+  const none = results.dataset.none || '';
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string));
+  const icon: Record<string, string> = {
+    board: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h4v4H7z"/><path d="M15 10h2"/><path d="M15 14h2"/>',
+    box: '<rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 17v2"/><path d="M17 17v2"/><path d="M16 12.5h2"/>',
+  };
+  let hits: Item[] = [];
+  function run() {
+    const v = norm(q.value);
+    if (!v) { results.hidden = true; cats.hidden = false; hits = []; return; }
+    hits = index.filter((i) => norm(i.n + i.c).includes(v)).slice(0, 12);
+    cats.hidden = true;
+    results.hidden = false;
+    results.innerHTML = hits.length
+      ? hits.map((i) => `<a class="card result" href="${esc(i.h)}"><span class="tile">${i.p ? `<img src="${esc(i.p)}" alt="" loading="lazy">` : `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon[i.i] || icon.board}</svg>`}</span><span class="model-main"><span class="model-name">${esc(i.n)}</span><span class="muted small">${esc(i.c)}</span></span><span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span></a>`).join('')
+      : `<p class="muted">${esc(none)}</p>`;
+  }
+  q.addEventListener('input', run);
+  q.addEventListener('keydown', (e) => { if (e.key === 'Enter' && hits.length === 1) location.href = hits[0].h; });
+</script>

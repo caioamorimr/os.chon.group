@@ -1,0 +1,79 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
+import '../styles/global.css';
+import Stepper from '../components/Stepper.astro';
+import { t } from '../i18n';
+const { lang, title, noindex = false, steps } = Astro.props;
+const path = Astro.url.pathname;
+const is404 = /\/404\/?$/.test(path);
+const enPath = is404 ? '/' : path.replace(/^\/pt-br/, '') || '/';
+const ptPath = is404 ? '/pt-br/' : '/pt-br' + enPath;
+const altHref = lang === 'en' ? ptPath : enPath;
+const abs = (p: string) => new URL(p, Astro.site).href;
+const home = lang === 'en' ? '/' : '/pt-br/';
+const statsHref = lang === 'en' ? '/stats/' : '/pt-br/stats/';
+const creditsHref = lang === 'en' ? '/credits/' : '/pt-br/credits/';
+const pageTitle = title ? `${title} | chonOS` : t(lang, 'site.title');
+const desc = t(lang, 'site.desc');
+---
+<!doctype html>
+<html lang={lang === 'en' ? 'en' : 'pt-BR'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={desc} />
+    <meta name="theme-color" content="#080c0f" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href={abs(path)} />
+    <link rel="alternate" hreflang="en" href={abs(enPath)} />
+    <link rel="alternate" hreflang="pt-BR" href={abs(ptPath)} />
+    <link rel="alternate" hreflang="x-default" href={abs(enPath)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="chonOS" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={abs(path)} />
+    <meta property="og:image" content={abs('/og-image.png')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={abs('/og-image.png')} />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="top">
+        <a class="brand" href={home}><img src="/chon-logo.png" alt="" width="48" height="48" /><span>chonOS</span></a>
+        <nav class="nav" aria-label={t(lang, 'nav.aria')}>
+          <a class="nav-home" href={home}>{t(lang, 'nav.home')}</a>
+          <a href={statsHref}>{t(lang, 'nav.stats')}</a>
+          <a href={home + '#about'}>{t(lang, 'nav.about')}</a>
+          <a class="lang" href={altHref} hreflang={lang === 'en' ? 'pt-BR' : 'en'} lang={lang === 'en' ? 'pt-BR' : 'en'} aria-label={t(lang, 'lang.label')}>{lang === 'en' ? 'PT' : 'EN'}</a>
+        </nav>
+      </header>
+      <div class={`app ${steps ? 'has-side' : ''}`}>
+        {steps && (
+          <aside class="side">
+            <Stepper lang={lang} variant="side" {...steps} />
+            <div class="side-card">
+              <a class="side-link" href="https://github.com/chon-group/dpkg-chonos" rel="noopener">{t(lang, 'side.source')}</a>
+              <a class="side-link" href="https://github.com/chon-group/dpkg-chonos/issues" rel="noopener">{t(lang, 'side.issue')}</a>
+            </div>
+          </aside>
+        )}
+        <div class="panel">
+          {steps && <Stepper lang={lang} variant="inline" {...steps} />}
+          <main><slot /></main>
+        </div>
+      </div>
+      <footer class="footer">
+        <span>CHON group</span>
+        <a class="foot-link" href={creditsHref}>{t(lang, 'foot.credits')}</a>
+        <span>{t(lang, 'foot.license')}</span>
+      </footer>
+    </div>
+  </body>
+</html>

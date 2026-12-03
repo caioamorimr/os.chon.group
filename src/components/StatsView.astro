@@ -1,0 +1,152 @@
+---
+import { t } from '../i18n';
+const { lang } = Astro.props;
+const keys = ['total','last30','topCountry','topOs','r.all','r.365','r.90','r.30','p.daily','p.weekly','p.monthly','chart','countries','oses','files','csv','downloads','empty','sample','updated','note','nodata'];
+const labels = Object.fromEntries(keys.map((k) => [k, t(lang, `stats.${k}`)]));
+const locale = lang === 'en' ? 'en' : 'pt-BR';
+---
+<div class="head">
+  <h1>{t(lang, 'stats.title')}</h1>
+  <p class="muted">{t(lang, 'stats.sub')}</p>
+</div>
+<div id="stats" data-src="/stats.json" data-locale={locale} data-labels={JSON.stringify(labels)}>
+  <p id="stats-empty" class="notice" hidden>{t(lang, 'stats.empty')}</p>
+  <p id="stats-sample" class="notice" hidden>{t(lang, 'stats.sample')}</p>
+  <div id="stats-body" hidden>
+    <div class="kpis">
+      <div class="card"><span class="muted small">{t(lang, 'stats.total')}</span><span class="kpi" id="k-total">-</span></div>
+      <div class="card"><span class="muted small">{t(lang, 'stats.last30')}</span><span class="kpi" id="k-last30">-</span></div>
+      <div class="card"><span class="muted small">{t(lang, 'stats.topCountry')}</span><span class="kpi kpi-text" id="k-country">-</span></div>
+      <div class="card"><span class="muted small">{t(lang, 'stats.topOs')}</span><span class="kpi kpi-text" id="k-os">-</span></div>
+    </div>
+    <div class="card chart-card">
+      <div class="row chart-tools">
+        <div class="seg" id="seg-range" role="group" aria-label={t(lang, 'stats.range')}></div>
+        <div class="seg" id="seg-period" role="group" aria-label={t(lang, 'stats.period')}></div>
+      </div>
+      <div id="chart" role="img" aria-label={t(lang, 'stats.chart')}></div>
+      <div class="row small muted"><span id="chart-range"></span><button type="button" class="linkbtn" id="csv">{t(lang, 'stats.csv')}</button></div>
+    </div>
+    <div class="grid grid-2">
+      <div class="card"><h2>{t(lang, 'stats.countries')}</h2><div id="list-countries" class="hbars"></div></div>
+      <div class="card"><h2>{t(lang, 'stats.oses')}</h2><div id="list-oses" class="hbars"></div></div>
+    </div>
+    <div class="card"><h2>{t(lang, 'stats.files')}</h2><div id="list-files" class="hbars"></div></div>
+    <p class="muted small" id="stats-meta"></p>
+  </div>
+</div>
+<script>
+  import { fillDaily, lastDays, sum, aggregate, niceScale, topN, toUTC } from '../lib/stats';
+  import type { Period, Point, Bar } from '../lib/stats';
+
+  const root = document.getElementById('stats') as HTMLElement;
+  const L: Record<string, string> = JSON.parse(root.dataset.labels || '{}');
+  const locale = root.dataset.locale || 'en';
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const nf = new Intl.NumberFormat(locale);
+  const fmt = (n: number) => nf.format(n);
+
+  type Stats = {
+    sample?: boolean; total?: number; start_date: string; end_date: string; stats_updated?: string; generated?: string;
+    daily: Point[]; countries?: [string, number][]; oses?: [string, number][]; files?: Record<string, { total: number }>;
+  };
+
+  const regionNames = (() => { try { return new Intl.DisplayNames([locale], { type: 'region' }); } catch { return null; } })();
+  const regionName = (c: string) => { if (/^[A-Za-z]{2}$/.test(c) && regionNames) { try { return regionNames.of(c.toUpperCase()) || c; } catch { /* keep code */ } } return c; };
+
+  function esc(s: string) { return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string)); }
+
+  function hbars(el: HTMLElement, rows: [string, number][], mono = false) {
+    if (!rows.length) { el.innerHTML = `<span class="muted small">${esc(L.nodata)}</span>`; return; }
+    const max = Math.max(...rows.map((r) => r[1])) || 1;
+    el.innerHTML = rows.map(([name, n]) =>
+      `<div class="hrow"><span class="hname${mono ? ' mono' : ''}">${esc(name)}</span><span class="hval">${fmt(n)}</span><span class="htrack"><span class="hfill" style="width:${Math.max(2, (n / max) * 100)}%"></span></span></div>`).join('');
+  }
+
+  function init(data: Stats) {
+    $('stats-body').hidden = false;
+    $('stats-sample').hidden = !data.sample;
+    const daily = fillDaily(data.daily || [], data.start_date, data.end_date);
+    const total = data.total ?? sum(daily);
+    $('k-total').textContent = fmt(total);
+    $('k-last30').textContent = fmt(sum(lastDays(daily, 30)));
+    const countries = (data.countries || []).map(([c, n]) => [regionName(c), n] as [string, number]);
+    const oses = data.oses || [];
+    const pct = (rows: [string, number][]) => { const tot = rows.reduce((a, r) => a + r[1], 0); const top = topN(rows, 1)[0]; return top && tot ? `${top[0]} (${Math.round((top[1] / tot) * 100)}%)` : '-'; };
+    $('k-country').textContent = pct(countries);
+    $('k-os').textContent = pct(oses);
+    hbars($('list-countries'), topN(countries, 8));
+    hbars($('list-oses'), topN(oses, 8));
+    hbars($('list-files'), topN(Object.entries(data.files || {}).map(([f, v]) => [f, v.total] as [string, number]), 10), true);
+    const upd = data.stats_updated || data.generated;
+    $('stats-meta').textContent = `${upd ? L.updated + ' ' + upd.slice(0, 16).replace('T', ' ') + ' UTC. ' : ''}${L.note}`;
+
+    const ranges: [string, number | null][] = [['all', null], ['365', 365], ['90', 90], ['30', 30]];
+    const periods: Period[] = ['monthly', 'weekly', 'daily'];
+    const defaultPeriod: Record<string, Period> = { all: 'monthly', '365': 'weekly', '90': 'daily', '30': 'daily' };
+    let range = 'all';
+    let period: Period = 'monthly';
+    let bars: Bar[] = [];
+
+    const dateFmt = (d: string, p: Period, long: boolean) => new Intl.DateTimeFormat(locale, p === 'monthly' ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : long ? { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(toUTC(d));
+
+    function draw() {
+      const el = $('chart');
+      const W = Math.max(300, Math.round(el.clientWidth || 800));
+      const H = W < 520 ? 240 : 300;
+      const ml = 40, mr = 6, mt = 10, mb = 26;
+      const iw = W - ml - mr, ih = H - mt - mb;
+      const { top, step } = niceScale(Math.max(0, ...bars.map((b) => b.value)));
+      const n = Math.max(bars.length, 1);
+      const bw = iw / n;
+      const gap = Math.min(2, bw * 0.2);
+      let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`;
+      for (let v = 0; v <= top; v += step) {
+        const y = mt + ih - (v / top) * ih;
+        s += `<line x1="${ml}" x2="${W - mr}" y1="${y}" y2="${y}" class="gl"/><text x="${ml - 6}" y="${y + 4}" text-anchor="end" class="tk">${fmt(v)}</text>`;
+      }
+      bars.forEach((b, i) => {
+        const h = b.value > 0 ? Math.max(1.5, (b.value / top) * ih) : 0;
+        s += `<rect class="bar" x="${(ml + i * bw + gap / 2).toFixed(2)}" y="${(mt + ih - h).toFixed(2)}" width="${Math.max(bw - gap, 0.6).toFixed(2)}" height="${h.toFixed(2)}"><title>${esc(dateFmt(b.start, period, true))}: ${fmt(b.value)} ${esc(L.downloads)}</title></rect>`;
+      });
+      const long = bars.length > 1 && toUTC(bars[bars.length - 1].start) - toUTC(bars[0].start) > 365 * 86400000;
+      const k = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(iw / 80))));
+      bars.forEach((b, i) => { if (i % k === 0) s += `<text x="${(ml + i * bw + bw / 2).toFixed(2)}" y="${H - 8}" text-anchor="middle" class="tk">${esc(dateFmt(b.start, period, long))}</text>`; });
+      el.innerHTML = s + '</svg>';
+    }
+
+    function refresh() {
+      const days = ranges.find((r) => r[0] === range)![1];
+      const slice = lastDays(daily, days);
+      bars = aggregate(slice, period);
+      $('chart-range').textContent = slice.length ? `${slice[0][0]} - ${slice[slice.length - 1][0]}` : '';
+      document.querySelectorAll<HTMLButtonElement>('#seg-range button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === range)));
+      document.querySelectorAll<HTMLButtonElement>('#seg-period button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === period)));
+      draw();
+    }
+
+    $('seg-range').innerHTML = ranges.map(([k]) => `<button type="button" data-v="${k}">${esc(L['r.' + k])}</button>`).join('');
+    $('seg-period').innerHTML = periods.map((p) => `<button type="button" data-v="${p}">${esc(L['p.' + p])}</button>`).join('');
+    $('seg-range').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (!b) return; range = b.dataset.v!; period = defaultPeriod[range]; refresh(); });
+    $('seg-period').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (!b) return; period = b.dataset.v as Period; refresh(); });
+    $('csv').addEventListener('click', () => {
+      const csv = 'date,downloads\n' + bars.map((b) => `${b.start},${b.value}`).join('\n') + '\n';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = `chonos-downloads-${period}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+    if (typeof ResizeObserver !== 'undefined') { let w = 0; new ResizeObserver(() => { const nw = $('chart').clientWidth; if (nw && nw !== w) { w = nw; draw(); } }).observe($('chart')); }
+    refresh();
+  }
+
+  fetch(root.dataset.src || '/stats.json', { cache: 'no-cache' })
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    .then((d: Stats) => {
+      // a partial or malformed file must show the "no data" notice, not a half-drawn page
+      if (!d || !Array.isArray(d.daily) || !d.start_date || !d.end_date) throw new Error('bad stats.json');
+      init(d);
+    })
+    .catch(() => { $('stats-empty').hidden = false; });
+</script>

@@ -1,0 +1,21 @@
+# dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# local caches (fonts built by scripts/og-image.py)
+.cache/
+
+# raw API sample written by `scripts/fetch-stats.py --debug`
+*.raw-sample.json
+stats.json.tmp
+
+# python
+__pycache__/
+*.pyc
+
+# secrets and OS noise
+.env
+.env.*
+.DS_Store
+Thumbs.db

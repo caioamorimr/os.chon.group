@@ -1,0 +1,74 @@
+{
+  "1b": {
+    "name": "Raspberry Pi 1 Model B",
+    "author": "Jwrodgers",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:RaspberryPi.jpg",
+    "sourceName": "Wikimedia Commons"
+  },
+  "1b-plus": {
+    "name": "Raspberry Pi 1 Model B+",
+    "author": "Lucasbosch",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_B%2B_top.jpg",
+    "sourceName": "Wikimedia Commons"
+  },
+  "2b": {
+    "name": "Raspberry Pi 2 Model B",
+    "author": "Multicherry",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_2_Model_B_v1.1_top_new_(bg_cut_out).jpg",
+    "sourceName": "Wikimedia Commons"
+  },
+  "3b": {
+    "name": "Raspberry Pi 3 Model B",
+    "author": "BlueBreezeWiki",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:160303-Rhaspberry-Pi-3.jpg",
+    "sourceName": "Wikimedia Commons"
+  },
+  "3b-plus": {
+    "name": "Raspberry Pi 3 Model B+",
+    "author": "Raspberry Pi Foundation",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_3_Model_B%2B.jpg",
+    "sourceName": "Wikimedia Commons"
+  },
+  "4": {
+    "name": "Raspberry Pi 4 Model B",
+    "author": "Suyash Dwivedi",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_4,_2_GB_RAM_version_5.jpg",
+    "sourceName": "Wikimedia Commons"
+  },
+  "5": {
+    "name": "Raspberry Pi 5",
+    "author": "SimonWaldherr",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5_SBC.jpg",
+    "sourceName": "Wikimedia Commons"
+  },
+  "zero-w": {
+    "name": "Raspberry Pi Zero W",
+    "author": "Les Pounder",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Zero_W_(32974172980)_(cropped).jpg",
+    "sourceName": "Wikimedia Commons"
+  },
+  "zero-2w": {
+    "name": "Raspberry Pi Zero 2 W",
+    "author": "Suyash Dwivedi",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Zero_2_W_(1).jpg",
+    "sourceName": "Wikimedia Commons"
+  }
+}
