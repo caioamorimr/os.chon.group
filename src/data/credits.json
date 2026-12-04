@@ -70,5 +70,41 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
     "source": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Zero_2_W_(1).jpg",
     "sourceName": "Wikimedia Commons"
+  },
+  "mxq-4k": {
+    "name": "MXQ 4K",
+    "kind": "product",
+    "source": "https://aliexpress.ru/item/10000010986812.html",
+    "sourceName": "AliExpress"
+  },
+  "mxq-pro-4k": {
+    "name": "MXQ-PRO 4K",
+    "kind": "product",
+    "source": "https://www.joom.ru/ru/products/5f8553f881c1710107ed5170",
+    "sourceName": "Joom"
+  },
+  "mxq-pro-4k-5g": {
+    "name": "MXQ-PRO 4K 5G",
+    "kind": "product",
+    "source": "https://www.ozon.ru/product/smart-tv-pristavka-max-pro-smart-tv-network-smart-player-android-4k-tv-box-562292671/",
+    "sourceName": "Ozon"
+  },
+  "tx2": {
+    "name": "TX2",
+    "kind": "product",
+    "source": "https://megamarket.ru/catalog/details/smart-tv-pristavka-tanix-tx2-r2-2gb-16gb-600000697966/spec/",
+    "sourceName": "Megamarket"
+  },
+  "tx8": {
+    "name": "TX8",
+    "kind": "product",
+    "source": "https://androidmag.ru/android-tv-pristavka-tanix-tx8-amlogic-s912-2-32gb/",
+    "sourceName": "AndroidMag"
+  },
+  "h10": {
+    "name": "H10",
+    "kind": "product",
+    "source": "https://www.joom.ru/ru/products/5d8366bc36b54d0101ee4eb5",
+    "sourceName": "Joom"
   }
 }

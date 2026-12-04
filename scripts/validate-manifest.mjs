@@ -63,13 +63,14 @@ for (const [key, img] of Object.entries(m.images)) {
   if (!img.size_bytes) (strict ? err : (s) => warnings.push(s))(`image "${key}": size_bytes is empty`);
 }
 
-// Photo credits must refer to real variants and carry a licence.
+// Photo credits must refer to real variants. CC photos carry a licence; product photos only need a source.
 const allVariantNames = new Set(m.families.flatMap((f) => f.variants.map((v) => v.id)));
 for (const [id, c] of Object.entries(credits)) {
   if (!allVariantNames.has(id)) err(`credits.json: "${id}" is not a variant id`);
-  for (const k of ['author', 'license', 'licenseUrl', 'source']) if (!c[k]) err(`credits.json: "${id}" has no ${k}`);
+  const fields = c.kind === 'product' ? ['source', 'sourceName'] : ['author', 'license', 'licenseUrl', 'source', 'sourceName'];
+  for (const k of fields) if (!c[k]) err(`credits.json: "${id}" has no ${k}`);
 }
-// TV-box photos are product shots without an entry in credits.json on purpose (shown as "product photo").
+// Photos without an entry fall back to a generic "product photo" note.
 const noCredit = [...allVariantNames].filter((id) => existsSync(join(root, 'public/devices', `${id}.webp`)) && !credits[id]);
 if (noCredit.length) warnings.push(`${noCredit.length} photo(s) without a credits.json entry (shown as "product photo"): ${noCredit.join(', ')}`);
 

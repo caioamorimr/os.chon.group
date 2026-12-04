@@ -44,7 +44,12 @@ const fileHtml = img.file.replace(/([_.-])/g, '$1<wbr>');
     <div class={`photo ${photo ? '' : 'empty'}`}>
       {photo ? <><img src={photo} alt={displayName(cat, v)} width="480" height="480" /><span class="photo-note">{img.arch}</span></> : <span>{displayName(cat, v)}</span>}
     </div>
-    {photo && credit && (
+    {photo && credit && credit.kind === 'product' && (
+      <p class="photo-credit">
+        {t(lang, 'credits.product')}: <a href={credit.source} rel="noopener nofollow">{credit.sourceName}</a> · <a href={creditsHref}>{t(lang, 'credits.all')}</a>
+      </p>
+    )}
+    {photo && credit && credit.kind !== 'product' && (
       <p class="photo-credit">
         {t(lang, 'credits.photo')}: <a href={credit.source} rel="noopener nofollow">{credit.author}</a> · <a href={credit.licenseUrl} rel="noopener nofollow">{credit.license}</a> · <a href={creditsHref}>{t(lang, 'credits.all')}</a>
       </p>

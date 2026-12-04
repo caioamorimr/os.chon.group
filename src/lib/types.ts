@@ -43,11 +43,19 @@ export type Manifest = {
   families: Family[];
 };
 
-export type PhotoCredit = {
-  name: string;
-  author: string;
-  license: string;
-  licenseUrl: string;
-  source: string;
-  sourceName: string;
-};
+export type PhotoCredit =
+  | {
+      name: string;
+      kind?: 'cc';
+      author: string;
+      license: string;
+      licenseUrl: string;
+      source: string;
+      sourceName: string;
+    }
+  | {
+      name: string;
+      kind: 'product';
+      source: string;
+      sourceName: string;
+    };

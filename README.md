@@ -50,7 +50,10 @@ Os principais conteúdos ficam em:
 - `src/data/manifest.json`: aparelhos, categorias e imagens disponíveis;
 - `src/guides/`: guias de instalação;
 - `public/devices/`: fotos dos aparelhos;
+- `src/data/credits.json`: créditos das fotos e link para a origem de cada imagem;
 - `src/i18n.ts`: textos em português e inglês.
+
+As fotos ficam em `public/devices/<id>.webp`, em um quadrado com fundo transparente. As placas Raspberry Pi vêm do Wikimedia Commons e mantêm a licença Creative Commons indicada em `credits.json`. As TV boxes usam fotos de produto das lojas listadas no mesmo arquivo, reproduzidas apenas para ajudar na identificação do modelo.
 
 Após alterações no conteúdo ou no código, execute novamente:
 

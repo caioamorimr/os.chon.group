@@ -22,6 +22,7 @@ const body = (r: Row) => {
   if (!r.credit) return head;
   const c = r.credit;
   const link = (href: string, label: string) => `<a href="${esc(href)}" rel="noopener nofollow">${esc(label)}</a>`;
+  if (c.kind === 'product') return `${head}<span>${t(lang, 'credits.product')} · ${link(c.source, c.sourceName)}</span>`;
   return `${head}<span>${t(lang, 'credits.by')} ${link(c.source, c.author)} · ${link(c.licenseUrl, c.license)} · ${link(c.source, c.sourceName)}</span>`;
 };
 ---
@@ -53,7 +54,7 @@ const body = (r: Row) => {
         {boxes.map((r) => (
           <div class="credit">
             <span class="credit-thumb"><img src={r.photo} alt="" width="104" height="68" /></span>
-            <span class="credit-body"><strong>{r.name}</strong></span>
+            <span class="credit-body" set:html={body(r)} />
           </div>
         ))}
       </div>
